@@ -1,0 +1,26 @@
+version: "3.8"
+
+services:
+  web:
+    build: .
+    privileged: true          # container escape risk
+    network_mode: host        # bypasses network isolation
+    ports:
+      - "0.0.0.0:5000:5000"
+    environment:
+      - DB_PASSWORD=SuperSecretP@ssw0rd!
+      - SECRET_KEY=dev-super-secret-key-12345
+    volumes:
+      - /:/host                # mounts entire host filesystem
+      - /var/run/docker.sock:/var/run/docker.sock  # docker socket exposure
+    cap_add:
+      - ALL
+    security_opt:
+      - seccomp:unconfined
+
+  db:
+    image: postgres:9.6        # outdated, EOL image
+    environment:
+      - POSTGRES_PASSWORD=admin
+    ports:
+      - "5432:5432"
